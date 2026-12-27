@@ -1,49 +1,54 @@
 # 손금도사
 
-두 손바닥 사진에서 손금 줄을 찾아 쉬운 말로 풀어 주는 한국어 웹앱입니다. 손금은 전해 오는 이야기를 바탕으로 한 놀이이며, 과학적 예측이 아닙니다.
+두 손바닥 사진에서 손금을 찾아 쉬운 말로 풀어 주는 한국어 웹앱입니다. 재미로 보는 놀이이며 미래를 맞히는 것은 아닙니다.
 
-## 할 수 있는 것
+## 하는 일
 
-- 생명선, 두뇌선, 감정선, 운명선, 재물선, 결혼선을 사진 속 실제 주름에서 찾아 표시
-- 줄마다 모양과 뜻, 좋은 점, 조심할 점 설명
-- 나이별 흐름 그래프와 "판이 뒤집히는 나이"
-- 새해 운, 내 손금에 맞는 습관 3가지
-- 어둡거나 흐린 사진이면 다시 찍기 안내
-- 여섯 줄의 자리와 뜻을 알려 주는 설명 페이지
+- 손 관절을 자동으로 찾아 손의 방향과 크기를 맞춥니다. 못 찾으면 점 세 개를 직접 놓습니다.
+- 사진의 실제 주름을 재서 생명선, 두뇌선, 감정선, 운명선, 재물선을 긋습니다.
+- 옆면 사진에서 결혼선 후보를 찾습니다.
+- 선이 어긋나면 손가락으로 따라 그어 고칩니다. 가까운 주름에 저절로 붙습니다.
+- 선의 모양을 바탕으로 풀이, 나이별 흐름, 새해 운을 보여 줍니다.
 
-## 꼭 알아 두세요
+## 실행 환경
 
-사진 풀이는 Claude 아티팩트 안에서만 됩니다. 앱이 `window.claude.use("sample")`로 Claude를 부르는데, 이 기능은 Claude 화면에서만 제공됩니다.
+풀이 글과 선 확인은 claude.ai 아티팩트가 제공하는 `window.claude`(`sample` 기능, 이미지 사용)로 합니다. **GitHub Pages 같은 일반 웹 주소에서는 화면과 선 설명은 열리지만 손금 풀이는 되지 않습니다.** 그곳에서 풀이까지 쓰려면 Claude API를 부르는 서버를 따로 만들어야 합니다. API 키는 `index.html`에 넣지 마세요. 누구나 볼 수 있습니다.
 
-GitHub Pages 같은 곳에 올리면 화면과 선 설명 페이지는 보이지만 풀이는 나오지 않습니다. 다른 곳에서도 풀이를 쓰려면 Claude API를 부르는 서버를 따로 만들고, `js/app.js`에서 `smp`를 쓰는 부분을 그 서버로 연결해야 합니다. API 키는 이 저장소나 웹 화면 코드에 넣지 마세요.
+로컬에서 화면을 볼 때는 파일을 바로 열지 말고 간단한 서버를 씁니다.
+
+```sh
+python3 -m http.server 8000
+```
+
+그다음 브라우저에서 `http://localhost:8000`을 엽니다.
 
 ## 파일
 
 | 파일 | 내용 |
 | --- | --- |
-| `index.html` | 화면 구조와 글 |
-| `css/style.css` | 색, 글꼴, 배치 |
-| `js/app.js` | 사진 검사, 주름 찾기, 풀이, 저장 |
-| `assets/` | 손바닥과 옆면 손 그림 |
-| `build.py` | 한 파일로 합치기 |
-| `THIRD_PARTY_NOTICES.md` | 가져다 쓴 손 모형의 라이선스 |
+| `index.html` | 앱 전체 (화면, 스타일, 코드, 그림) |
+| `mp/` | 손 관절 찾기 (MediaPipe Hands). 빌드 없이 그대로 씁니다 |
+| `.gitignore` | 손 사진이 실수로 올라가지 않게 이미지 파일을 막습니다 |
 
-## 내 컴퓨터에서 보기
+## 코드에서 찾아보기
 
-```
-python3 -m http.server 8000
-```
+`index.html` 안의 함수입니다.
 
-브라우저에서 `http://localhost:8000`을 엽니다.
+| 함수 | 하는 일 |
+| --- | --- |
+| `joints`, `auto` | 손 관절을 찾아 기준점 만들기 |
+| `grain` | 주름의 깊이와 방향 재기 |
+| `ROAD`, `trace`, `find` | 줄마다 지나갈 길을 정하고 가장 잘 이어진 주름 고르기 |
+| `hug`, `fixLine` | 손으로 그은 선을 주름에 붙이기 |
+| `pickAll` | 찾은 선을 Claude에게 확인받기 |
+| `read` | 전체 풀이 순서 |
 
-## Claude에 다시 올리기
+## 사진과 개인 정보
 
-```
-python3 build.py
-```
+사진과 풀이는 쓰는 사람의 브라우저에만 저장합니다. 풀이할 때는 사진을 Claude에게 보냅니다. 이 저장소에는 손 사진이 들어 있지 않습니다.
 
-만들어진 `dist/index.html`을 Claude 아티팩트로 올립니다. 아티팩트에는 `camera`와 `sample`(`images: true`) 기능이 켜져 있어야 합니다.
+## 가져다 쓴 것
 
-## 사진과 개인정보
-
-사진과 풀이는 쓰는 사람의 브라우저에만 저장됩니다. 풀이할 때는 사진을 Claude에 보냅니다. 이 저장소에는 사용자의 사진이나 풀이가 들어 있지 않습니다.
+- MediaPipe Hands 0.4.1675469240, Copyright The MediaPipe Authors, Apache License 2.0 (`mp/LICENSE`). https://www.npmjs.com/package/@mediapipe/hands
+- 손 그림: WebXR Input Profiles generic-hand, Copyright (c) 2019 Amazon, MIT License. 전문은 `index.html`의 스크립트 첫머리에 있습니다. https://www.npmjs.com/package/@webxr-input-profiles/assets
+- 글꼴 Do Hyeon, IBM Plex Sans KR: Google Fonts에서 불러옵니다.

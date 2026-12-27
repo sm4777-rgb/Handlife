@@ -1,7 +1,9 @@
 .DS_Store
 Thumbs.db
-.vscode/
-.idea/
-dist/
-*.log
-.env
+node_modules/
+# 손 사진이 실수로 올라가지 않게 막아요
+*.jpg
+*.jpeg
+*.png
+*.heic
+*.webp
